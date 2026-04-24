@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h2>Welcome, <span id="user"></span></h2>
+
+<div class="stats-strip">
+  <p>Sessions Taken: <span id="sessions">0</span></p>
+  <p id="avgScore">Average Score: 0</p>
+</div>
+
+<div class="section-card">
+  <h3>Session Improvement Areas</h3>
+  <div id="improvementAreas" class="improvement-areas"></div>
+</div>
+
+<div id="analyticsBox" class="section-card"></div>
+
+<select id="profession">
+  <option>Software Engineer</option>
+  <option>Frontend Developer</option>
+  <option>Backend Developer</option>
+  <option>Data Analyst</option>
+  <option>UI/UX Designer</option>
+  <option>DevOps Engineer</option>
+</select>
+
+<select id="level">
+  <option>Junior</option>
+  <option>Mid</option>
+  <option>Senior</option>
+</select>
+
+<button onclick="start()">Start Interview</button>
+
+<script>
+const userEl = document.getElementById("user");
+const sessionsEl = document.getElementById("sessions");
+const avgScoreEl = document.getElementById("avgScore");
+const analyticsBoxEl = document.getElementById("analyticsBox");
+const improvementAreasEl = document.getElementById("improvementAreas");
+const professionEl = document.getElementById("profession");
+const levelEl = document.getElementById("level");
+
+userEl.innerText = localStorage.getItem("email") || "Guest";
+sessionsEl.innerText = localStorage.getItem("sessions") || 0;
+
+function getAnalytics() {
+  try {
+    return JSON.parse(localStorage.getItem("interviewAnalytics") || "{}");
+  } catch (_) {
+    return {};
+  }
+}
+
+function scoreClass(score) {
+  if (score >= 75) return "good";
+  if (score >= 50) return "mid";
+  return "low";
+}
+
+function renderImprovementAreas(category) {
+  const labels = [
+    ["clarityScore", "Clarity"],
+    ["structureScore", "Structure"],
+    ["confidenceScore", "Confidence"],
+    ["relevanceScore", "Relevance"]
+  ];
+
+  const values = labels.map(([key, label]) => ({
+    label,
+    score: Number(category[key] || 0)
+  }));
+
+  const hasData = values.some((item) => item.score > 0);
+  if (!hasData) {
+    improvementAreasEl.innerHTML = '<span class="area-chip mid">Complete one interview to unlock improvement areas.</span>';
+    return;
+  }
+
+  const weakest = values.sort((a, b) => a.score - b.score).slice(0, 3);
+  improvementAreasEl.innerHTML = weakest
+    .map((item) => `<span class="area-chip ${scoreClass(item.score)}">${item.label}: ${item.score}/100</span>`)
+    .join("");
+}
+
+function renderAnalytics() {
+  const data = getAnalytics();
+  const avg = Number(data.avgScore || 0);
+  avgScoreEl.innerText = `Average Score: ${avg}`;
+
+  const category = data.categoryAverages || {};
+  const formatStats = data.formatStats || {};
+
+  renderImprovementAreas(category);
+
+  const categoryRows = [
+    ["Clarity", Number(category.clarityScore || 0)],
+    ["Structure", Number(category.structureScore || 0)],
+    ["Confidence", Number(category.confidenceScore || 0)],
+    ["Relevance", Number(category.relevanceScore || 0)]
+  ];
+
+  const formatKeys = Object.keys(formatStats);
+  const formatHtml = formatKeys.length
+    ? formatKeys.map((format) => {
+        const stat = formatStats[format];
+        const average = stat.count ? Math.round(stat.totalScore / stat.count) : 0;
+        return `<div class="mini-card"><strong>${format}</strong><p>Attempts: ${stat.count}</p><p>Avg: ${average}</p></div>`;
+      }).join("")
+    : '<p class="muted">No interview analytics yet. Complete one interview to see progress.</p>';
+
+  analyticsBoxEl.innerHTML = `
+    <h3>Coaching Analytics</h3>
+    <div class="metric-stack">
+      ${categoryRows.map(([label, score]) => `
+        <div class="metric-line">
+          <span>${label}</span>
+          <span>${score}/100</span>
+          <div class="metric-track"><div class="metric-fill ${scoreClass(score)}" style="width:${score}%;"></div></div>
+        </div>
+      `).join("")}
+    </div>
+    <h3>Format Coverage</h3>
+    <div class="analytics-grid">${formatHtml}</div>
+  `;
+}
+
+function start() {
+  localStorage.setItem("profession", professionEl.value);
+  localStorage.setItem("level", levelEl.value);
+  location.href = "interview.html";
+}
+
+renderAnalytics();
+</script>
+
+</body>
+</html>

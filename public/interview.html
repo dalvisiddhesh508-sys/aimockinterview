@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h3 id="question"></h3>
+<p id="questionMeta"></p>
+
+<div class="progress-wrap" aria-label="Interview progress">
+  <div id="progressFill" class="progress-fill"></div>
+</div>
+<p id="progressText"></p>
+
+<div class="bot"></div>
+
+<textarea id="answer" placeholder="Type or speak your answer"></textarea>
+<p id="answerStats">Words: 0 | Approx. speaking time: 0 sec</p>
+
+<br>
+<button onclick="startVoice()">Speak</button>
+<button onclick="replayQuestion()">Replay Question</button>
+<button onclick="showTip()">Show Tip</button>
+<button onclick="submitAnswer()">Submit</button>
+<button onclick="next()">Next</button>
+<button onclick="goBack()">Back</button>
+<button onclick="exitInterview()">Exit</button>
+
+<p id="quickTip" class="muted"></p>
+<div id="feedback"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

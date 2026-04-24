@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="login-box">
+  <h2>Mock Interview Practice</h2>
+  <input id="email" placeholder="Email">
+  <button onclick="login()">Login</button>
+</div>
+
+<script>
+async function login() {
+  await fetch("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: email.value })
+  });
+  localStorage.setItem("email", email.value);
+  location.href = "dashboard.html";
+}
+</script>
+
+</body>
+</html>
